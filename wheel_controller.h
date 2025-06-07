@@ -135,23 +135,33 @@ class WheelController {
         const float32_t accel = velocity - _velocity;
         float32_t motor_voltage = 0.0f;
         // 前フレームの実績をもとにしたPID制御
-        motor_voltage += controlFeedBackISR(velocity);
+        // motor_voltage += controlFeedBackISR(velocity);
         // 加速に必要なトルクベースの電圧値
-        motor_voltage += controlFeedForwardAccelISR(accel);
+        // motor_voltage += controlFeedForwardAccelISR(accel);
         // 逆起電力を打ち消す電圧値
-        motor_voltage += controlFeedForwardVelocityISR(velocity);
+        // motor_voltage += controlFeedForwardVelocityISR(velocity);
         // duty比を計算してモータに印加
-        controlMotorISR(motor_voltage);
+        // controlMotorISR(motor_voltage);
         // 次フレーム更新直前のPID制御のための速度保存
         _preview_target_velocity = velocity;
     }
 
-    // 割り込みで速度制御をしないで呼び出す必要がある
+    // 割り込みで速度制御をしない状態で呼び出す必要がある
     void checkForwardDirection(float32_t duty) {
         // 前進の指令をしてモータとエンコーダの回転方向を確認
+        // duty比に対してアバウトにどの程度の回転速度になるかを確認（10ms間隔）
+        const float32_t tmp_distance_per_pulse =
+            _wheel_params.getDiameter() * PI /
+            static_cast<float32_t>(_encoder.getOneRotationPulse());
+        const float32_t tmp_velocity_per_pulse =
+            tmp_distance_per_pulse / 0.01;  // 10[ms]固定
         _motor.update(duty);
         _encoder.update();
-        printf("%d", _encoder.getTotalPulse());
+        float32_t tmp_velocity =
+            tmp_velocity_per_pulse *
+            static_cast<float32_t>(_encoder.getDeltaPulse());
+
+        printf("[v]%f [pulse]%d", tmp_velocity, _encoder.getTotalPulse());
     }
 
    private:

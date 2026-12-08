@@ -135,18 +135,18 @@ write_basic_package_version_file(
     COMPATIBILITY SameMajorVersion
 )
 
-export(
-    EXPORT mslhTargets
-    FILE "${CMAKE_CURRENT_BINARY_DIR}/mslhTargets.cmake"
-    NAMESPACE mslh::
-)
-
 install(
     TARGETS mslh stm32_headers
     EXPORT mslhTargets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
     LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+)
+
+export(
+    EXPORT mslhTargets
+    FILE "${CMAKE_CURRENT_BINARY_DIR}/mslhTargets.cmake"
+    NAMESPACE mslh::
 )
 
 install(

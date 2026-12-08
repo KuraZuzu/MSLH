@@ -10,8 +10,6 @@
 #ifndef MSLH_INTERRUPTER_H
 #define MSLH_INTERRUPTER_H
 
-#include "arm_math.h"
-
 namespace mslh {
 
 
@@ -60,8 +58,8 @@ public:
     }
 
 private:
-    T* _obj;
-    void (T::*_func)();
+    T* _obj = nullptr;
+    void (T::*_func)() = nullptr;
 };
 
 

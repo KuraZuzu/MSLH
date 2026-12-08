@@ -30,8 +30,7 @@
 #include <vector>
 #include <tuple>
 #include <functional>
-#include "arm_math.h"
-#include "adc.h"
+#include "mslh_stm32_hal.h"
 #include "digital_out.h"
 
 
@@ -72,7 +71,7 @@ public:
         for(DistanceSensor &distance_sensor : _distance_sensor) distance_sensor._led.write(0);
 
         // sampling offset value
-        uint16_t offset_values[_sensor_num];
+        std::vector<uint16_t> offset_values(_sensor_num);
         for(uint16_t &offset : offset_values) {
             HAL_ADC_Start(&_hadc);
             if(HAL_ADC_PollForConversion(&_hadc, 1) != HAL_OK) Error_Handler();
@@ -84,7 +83,7 @@ public:
         HAL_Delay(1);  // 波形の立ち上がりを待つ("200[ns]"程度だが仮として"1[ms]"としている)
 
         // sampling peak value
-        uint16_t peak_values[_sensor_num];
+        std::vector<uint16_t> peak_values(_sensor_num);
         for(uint16_t &peak : peak_values) {
             HAL_ADC_Start(&_hadc);
             if(HAL_ADC_PollForConversion(&_hadc, 1) != HAL_OK) Error_Handler();

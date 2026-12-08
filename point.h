@@ -11,7 +11,7 @@
 #define MSLH_POINT_H
 
 #include "defines.h"
-#include "arm_math.h"
+#include "mslh_types.h"
 //#include <cmath>
 
 namespace mslh {

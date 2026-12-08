@@ -10,7 +10,7 @@
 #ifndef MSLH_BUZZER_H
 #define MSLH_BUZZER_H
 
-#include "arm_math.h"
+#include "mslh_types.h"
 #include "pwm_out.h"
 
 namespace mslh {

@@ -10,9 +10,7 @@
 #ifndef MSLH_TIMER_H
 #define MSLH_TIMER_H
 
-#include "arm_math.h"
-#include "stm32f4xx_hal.h"
-#include "tim.h"
+#include "mslh_stm32_hal.h"
 
 namespace mslh {
 

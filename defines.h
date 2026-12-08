@@ -13,7 +13,7 @@
 #include <cstdio>
 // #include "usart.h"
 //#include "arm_fp16.h" // これ何 ?
-#include "arm_math.h"
+#include "mslh_types.h"
 
 constexpr uint8_t SEARCH_MASK = 0b00010000;
 constexpr uint8_t NORTH_MASK = 0b00001000;

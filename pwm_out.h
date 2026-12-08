@@ -10,9 +10,8 @@
 #ifndef MSLH_PWM_OUT_H
 #define MSLH_PWM_OUT_H
 
-#include "arm_math.h"
 #include "defines.h"
-#include "tim.h"
+#include "mslh_stm32_hal.h"
 
 namespace mslh {
 

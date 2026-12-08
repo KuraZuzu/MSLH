@@ -10,8 +10,7 @@
 #ifndef MSLH_ENCODER_H
 #define MSLH_ENCODER_H
 
-#include "arm_math.h"
-#include "tim.h"
+#include "mslh_stm32_hal.h"
 
 namespace mslh {
 

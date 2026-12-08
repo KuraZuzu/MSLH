@@ -11,7 +11,7 @@
 #define DIGITAL_BUS_OUT_H
 
 #include <vector>
-#include "arm_math.h"
+#include "mslh_types.h"
 #include "digital_out.h"
 
 namespace mslh {

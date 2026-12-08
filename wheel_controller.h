@@ -13,7 +13,6 @@
 #include <cmath>
 
 #include "analog_in_dma_stream.h"
-#include "arm_math.h"
 #include "battery.h"
 #include "defines.h"
 #include "encoder.h"

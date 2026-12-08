@@ -43,9 +43,7 @@
 #ifndef MSLH_ANALOG_IN_DMA_STREAM_H
 #define MSLH_ANALOG_IN_DMA_STREAM_H
 
-#include "arm_math.h"
-#include "adc.h"
-#include "dma.h"
+#include "mslh_stm32_hal.h"
 
 namespace mslh {
 

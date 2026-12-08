@@ -1,0 +1,169 @@
+cmake_minimum_required(VERSION 3.22)
+
+project(mslh VERSION 0.1.0 LANGUAGES CXX)
+
+include(CMakePackageConfigHelpers)
+include(GNUInstallDirs)
+
+set(MSLH_STM32_DEVICE "STM32F446xx" CACHE STRING "STM32 device define required by the HAL headers.")
+set(MSLH_STM32_DRIVERS_ROOT "" CACHE PATH "Path to a STM32Cube Drivers directory containing CMSIS and STM32F4xx_HAL_Driver.")
+
+if(NOT MSLH_STM32_DRIVERS_ROOT)
+    set(_mslh_default_drivers_root "${CMAKE_CURRENT_SOURCE_DIR}/../../../Drivers")
+    if(EXISTS "${_mslh_default_drivers_root}/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h")
+        set(MSLH_STM32_DRIVERS_ROOT "${_mslh_default_drivers_root}")
+    endif()
+endif()
+
+if(NOT EXISTS "${MSLH_STM32_DRIVERS_ROOT}/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h")
+    message(FATAL_ERROR
+        "MSLH_STM32_DRIVERS_ROOT must point to a Drivers directory containing "
+        "STM32F4xx_HAL_Driver and CMSIS."
+    )
+endif()
+
+set(MSLH_PUBLIC_HEADERS
+    analog_in.h
+    analog_in_dma_stream.h
+    battery.h
+    block.h
+    button.h
+    buzzer.h
+    defines.h
+    digital_bus_out.h
+    digital_out.h
+    distance_sensor_stream.h
+    encoder.h
+    imu_icm42688p.h
+    interrupter.h
+    map.h
+    motor.h
+    mslh.h
+    mslh_stm32_hal.h
+    mslh_types.h
+    parameter.h
+    point.h
+    pwm_out.h
+    timer.h
+    vector.h
+    wheel_controller.h
+)
+
+set(MSLH_SOURCES
+    analog_in.cpp
+    analog_in_dma_stream.cpp
+    battery.cpp
+    block.cpp
+    button.cpp
+    buzzer.cpp
+    defines.cpp
+    digital_bus_out.cpp
+    digital_out.cpp
+    distance_sensor_stream.cpp
+    encoder.cpp
+    imu_icm42688p.cpp
+    interrupter.cpp
+    map.cpp
+    motor.cpp
+    point.cpp
+    pwm_out.cpp
+    timer.cpp
+    wheel_controller.cpp
+)
+
+add_library(stm32_headers INTERFACE)
+add_library(mslh::stm32_headers ALIAS stm32_headers)
+
+target_compile_definitions(stm32_headers INTERFACE
+    ${MSLH_STM32_DEVICE}
+)
+
+target_include_directories(stm32_headers INTERFACE
+    $<BUILD_INTERFACE:${MSLH_STM32_DRIVERS_ROOT}/STM32F4xx_HAL_Driver/Inc>
+    $<BUILD_INTERFACE:${MSLH_STM32_DRIVERS_ROOT}/STM32F4xx_HAL_Driver/Inc/Legacy>
+    $<BUILD_INTERFACE:${MSLH_STM32_DRIVERS_ROOT}/CMSIS/Device/ST/STM32F4xx/Include>
+    $<BUILD_INTERFACE:${MSLH_STM32_DRIVERS_ROOT}/CMSIS/Include>
+)
+
+add_library(mslh STATIC)
+add_library(mslh::mslh ALIAS mslh)
+
+target_compile_features(mslh PUBLIC cxx_std_17)
+
+target_sources(mslh PRIVATE ${MSLH_SOURCES})
+
+target_include_directories(mslh
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/mslh>
+)
+
+target_link_libraries(mslh
+    PUBLIC
+        stm32_headers
+)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_link_libraries(mslh PUBLIC m)
+endif()
+
+if(NOT DEFINED CMAKE_TOOLCHAIN_FILE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(mslh PRIVATE
+        -mcpu=cortex-m4
+        -mthumb
+        -mfpu=fpv4-sp-d16
+        -mfloat-abi=hard
+        -ffunction-sections
+        -fdata-sections
+        -fno-rtti
+        -fno-exceptions
+        -fno-threadsafe-statics
+    )
+endif()
+
+set(MSLH_PACKAGE_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/mslh")
+
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mslhConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/mslhConfig.cmake"
+    INSTALL_DESTINATION "${MSLH_PACKAGE_DIR}"
+)
+
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/mslhConfigVersion.cmake"
+    VERSION "${PROJECT_VERSION}"
+    COMPATIBILITY SameMajorVersion
+)
+
+export(
+    EXPORT mslhTargets
+    FILE "${CMAKE_CURRENT_BINARY_DIR}/mslhTargets.cmake"
+    NAMESPACE mslh::
+)
+
+install(
+    TARGETS mslh stm32_headers
+    EXPORT mslhTargets
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+)
+
+install(
+    FILES ${MSLH_PUBLIC_HEADERS}
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/mslh"
+)
+
+install(
+    EXPORT mslhTargets
+    FILE mslhTargets.cmake
+    NAMESPACE mslh::
+    DESTINATION "${MSLH_PACKAGE_DIR}"
+)
+
+install(
+    FILES
+        "${CMAKE_CURRENT_BINARY_DIR}/mslhConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/mslhConfigVersion.cmake"
+    DESTINATION "${MSLH_PACKAGE_DIR}"
+)

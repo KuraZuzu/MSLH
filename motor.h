@@ -13,7 +13,6 @@
 #include "defines.h"
 #include "digital_out.h"
 #include "pwm_out.h"
-#include "tim.h"
 
 namespace mslh {
 

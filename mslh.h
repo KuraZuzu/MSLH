@@ -38,25 +38,26 @@
 #ifndef MSLH_MSLH_H
 #define MSLH_MSLH_H
 
+#include "mslh_types.h"
+#include "mslh_stm32_hal.h"
+
 #include "parameter.h"
+#include "analog_in.h"
 #include "analog_in_dma_stream.h"
-#include "distance_sensor.h"
-#include "distance_sensor_charge_type.h"
+#include "battery.h"
+#include "button.h"
+#include "digital_bus_out.h"
 #include "digital_out.h"
-#include "bus3_out.h"
-#include "pwm_out.h"
 #include "buzzer.h"
-#include "motor.h"
+#include "distance_sensor_stream.h"
 #include "encoder.h"
-#include "wheel.h"
-#include "gyro_sensor.h"
-#include "wheel.h"
+#include "imu_icm42688p.h"
 #include "interrupter.h"
-#include "point.h"
 #include "map.h"
-#include "position_estimator.h"
-
-
-using namespace mslh;
+#include "motor.h"
+#include "point.h"
+#include "pwm_out.h"
+#include "timer.h"
+#include "wheel_controller.h"
 
 #endif //MSLH_MSLH_H

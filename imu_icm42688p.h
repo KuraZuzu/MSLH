@@ -10,8 +10,8 @@
 #ifndef MSLH_IMU_H
 #define MSLH_IMU_H
 
-#include "arm_math.h"
-#include "spi.h"
+#include "mslh_stm32_hal.h"
+#include "mslh_types.h"
 #include "digital_out.h"
 
 namespace mslh {

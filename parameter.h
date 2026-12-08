@@ -8,7 +8,7 @@
  */
 
 #include "defines.h"
-#include "arm_math.h"
+#include "mslh_types.h"
 #include <functional>
 
 #ifndef MSLH_PARAMETER_H

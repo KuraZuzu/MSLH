@@ -2,7 +2,7 @@
 #define BATTERY_H
 
 #include "analog_in_dma_stream.h"
-#include "arm_math.h"
+#include "mslh_types.h"
 
 namespace mslh {
 class Battery {

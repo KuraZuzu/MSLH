@@ -28,8 +28,7 @@
 #include <vector>
 #include <functional>
 #include <algorithm>
-#include "arm_math.h"
-#include "adc.h"
+#include "mslh_stm32_hal.h"
 
 namespace mslh {
 

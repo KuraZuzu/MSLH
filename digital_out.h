@@ -12,8 +12,7 @@
 #ifndef MSLH_DIGITAL_OUT_H
 #define MSLH_DIGITAL_OUT_H
 
-#include "arm_math.h"
-#include "gpio.h"
+#include "mslh_stm32_hal.h"
 
 namespace mslh {
 

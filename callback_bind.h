@@ -5,9 +5,7 @@
 #ifndef ZUZUHALFTPPMOD1_CALLBACK_BIND_H
 #define ZUZUHALFTPPMOD1_CALLBACK_BIND_H
 
-#include <iostream>
 #include <functional>
-#include "wheel.h"
 
 namespace mslh {
 

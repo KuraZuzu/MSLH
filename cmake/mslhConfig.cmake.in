@@ -1,0 +1,25 @@
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/mslhTargets.cmake")
+
+get_target_property(_mslh_stm32_include_dirs mslh::stm32_headers INTERFACE_INCLUDE_DIRECTORIES)
+
+if(NOT _mslh_stm32_include_dirs)
+    set(_mslh_drivers_root "${MSLH_STM32_DRIVERS_ROOT}")
+    if(NOT _mslh_drivers_root)
+        set(_mslh_drivers_root "$ENV{MSLH_STM32_DRIVERS_ROOT}")
+    endif()
+
+    if(NOT _mslh_drivers_root)
+        message(FATAL_ERROR
+            "mslh requires MSLH_STM32_DRIVERS_ROOT to point to a STM32Cube Drivers directory "
+            "containing CMSIS and STM32F4xx_HAL_Driver."
+        )
+    endif()
+
+    set_property(TARGET mslh::stm32_headers PROPERTY INTERFACE_INCLUDE_DIRECTORIES
+        "${_mslh_drivers_root}/STM32F4xx_HAL_Driver/Inc;${_mslh_drivers_root}/STM32F4xx_HAL_Driver/Inc/Legacy;${_mslh_drivers_root}/CMSIS/Device/ST/STM32F4xx/Include;${_mslh_drivers_root}/CMSIS/Include"
+    )
+endif()
+
+check_required_components(mslh)

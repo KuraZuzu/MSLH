@@ -7,6 +7,7 @@ include(GNUInstallDirs)
 
 set(MSLH_STM32_DEVICE "STM32F446xx" CACHE STRING "STM32 device define required by the HAL headers.")
 set(MSLH_STM32_DRIVERS_ROOT "" CACHE PATH "Path to a STM32Cube Drivers directory containing CMSIS and STM32F4xx_HAL_Driver.")
+option(MSLH_PRINTF_FLOAT "Enable floating-point printf formatting with GNU newlib-nano." ON)
 
 if(NOT MSLH_STM32_DRIVERS_ROOT)
     set(_mslh_default_drivers_root "${CMAKE_CURRENT_SOURCE_DIR}/../../../Drivers")
@@ -107,6 +108,21 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_link_libraries(mslh PUBLIC m)
 endif()
 
+# Compile the retarget directly into the application. A static archive member
+# may not be extracted for CubeMX syscalls.c's weak __io_putchar reference.
+add_library(mslh_printf INTERFACE)
+add_library(mslh::printf ALIAS mslh_printf)
+set_target_properties(mslh_printf PROPERTIES EXPORT_NAME printf)
+target_link_libraries(mslh_printf INTERFACE mslh)
+target_sources(mslh_printf INTERFACE
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/printf_uart.cpp>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_DATADIR}/mslh/printf_uart.cpp>
+)
+
+if(MSLH_PRINTF_FLOAT AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_link_options(mslh_printf INTERFACE "LINKER:-u,_printf_float")
+endif()
+
 if(NOT DEFINED CMAKE_TOOLCHAIN_FILE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(mslh PRIVATE
         -mcpu=cortex-m4
@@ -136,7 +152,7 @@ write_basic_package_version_file(
 )
 
 install(
-    TARGETS mslh stm32_headers
+    TARGETS mslh stm32_headers mslh_printf
     EXPORT mslhTargets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
     LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
@@ -152,6 +168,11 @@ export(
 install(
     FILES ${MSLH_PUBLIC_HEADERS}
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/mslh"
+)
+
+install(
+    FILES printf_uart.cpp
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/mslh"
 )
 
 install(

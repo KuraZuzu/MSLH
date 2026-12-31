@@ -38,6 +38,8 @@
 #ifndef MSLH_MSLH_H
 #define MSLH_MSLH_H
 
+#include <cstdio>
+
 #include "mslh_types.h"
 #include "mslh_stm32_hal.h"
 

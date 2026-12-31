@@ -1,5 +1,7 @@
 # MSLH [Micromouse Standard Library for HALDriver]
 
+UART printf setup (including float formatting): [docs/printf.md](docs/printf.md)
+
 [author: Kazushi Kurasawa (KuraZuzu)]
 
 This is a library for mobile robots using HALDriver With c++ <br>

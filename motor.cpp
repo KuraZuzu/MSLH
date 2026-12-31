@@ -10,10 +10,10 @@
 #include "motor.h"
 
 mslh::Motor::Motor(TIM_HandleTypeDef &htim_x, uint32_t channel, GPIO_TypeDef *phase_x, uint16_t phase_pin, bool cw, MotorParams params)
-        : _htim_x(htim_x)
-        , _channel(channel)
-        , _phase_x(phase_x)
+        : _phase_x(phase_x)
         , _phase_pin(phase_pin)
+        , _htim_x(htim_x)
+        , _channel(channel)
         , _forward_wise(static_cast<GPIO_PinState>(cw))
         , _params(params)
 {

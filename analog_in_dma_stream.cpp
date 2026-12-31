@@ -14,7 +14,7 @@
 #include "analog_in_dma_stream.h"
 
 mslh::AnalogInDMAStream::AnalogInDMAStream(ADC_HandleTypeDef &hadc, uint32_t rank)
-        : _hadc(hadc), _rank(rank-1), _adc_x(0) {
+        : _adc_x(0), _hadc(hadc), _rank(rank-1) {
 }
 
 void mslh::AnalogInDMAStream::init() {

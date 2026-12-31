@@ -11,6 +11,7 @@
 #define MSLH_WHEEL_CONTROLER_H
 
 #include <cmath>
+#include <cinttypes>
 
 #include "analog_in_dma_stream.h"
 #include "battery.h"
@@ -81,21 +82,21 @@ class WheelController {
    public:
     WheelController(Motor motor, Encoder encoder, Battery &battery,
                     WheelParams wheel_params, float32_t dt)
-        : _motor(motor),
-          _encoder(encoder),
-          _battery(battery),
-          _dt(dt),
-          _wheel_params(wheel_params),
-          _distance_per_pulse(
-              _wheel_params.getDiameter() * PI /
-              static_cast<float32_t>(_encoder.getOneRotationPulse())),
-          _velocity_per_pulse(_distance_per_pulse / _dt),
-          _target_velocity(0.0f),
+        : _target_velocity(0.0f),
           _velocity(0.0f),
           _corrected_velocity(0.0f),
           _velocity_error(0.0f),
           _integral_velocity_error(0.0f),
-          _preview_target_velocity(0.0f) {}
+          _preview_target_velocity(0.0f),
+          _wheel_params(wheel_params),
+          _encoder(encoder),
+          _motor(motor),
+          _battery(battery),
+          _dt(dt),
+          _distance_per_pulse(
+              _wheel_params.getDiameter() * PI /
+              static_cast<float32_t>(_encoder.getOneRotationPulse())),
+          _velocity_per_pulse(_distance_per_pulse / _dt) {}
 
     void init() {
         _battery.init();
@@ -131,8 +132,8 @@ class WheelController {
         // 前フレームの指令速度と現在の実速度の差分を取得
         _velocity_error = _velocity - _preview_target_velocity;
         // 現フレームの速度にするために必要な加速度を算出
-        const float32_t accel = velocity - _velocity;
-        float32_t motor_voltage = 0.0f;
+        // const float32_t accel = velocity - _velocity;
+        // float32_t motor_voltage = 0.0f;
         // 前フレームの実績をもとにしたPID制御
         // motor_voltage += controlFeedBackISR(velocity);
         // 加速に必要なトルクベースの電圧値
@@ -160,7 +161,7 @@ class WheelController {
             tmp_velocity_per_pulse *
             static_cast<float32_t>(_encoder.getDeltaPulse());
 
-        printf("[v]%f [pulse]%d", tmp_velocity, _encoder.getTotalPulse());
+        printf("[v]%f [pulse]%" PRId32, tmp_velocity, _encoder.getTotalPulse());
     }
 
    private:

@@ -79,7 +79,8 @@ namespace mslh::machine_parameter {
 
     /** Wheel Controle */
     constexpr bool FEED_FORWARD_FLAG = false;
-    static bool wall_feedback_flag = false;;
+    // Kept for compatibility; applications may manage this state per instance.
+    [[maybe_unused]] static bool wall_feedback_flag = false;
 }  // namespace mslh
 
 #endif //MSLH_PARAMETER_H

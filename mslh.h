@@ -53,13 +53,16 @@
 #include "buzzer.h"
 #include "distance_sensor_stream.h"
 #include "encoder.h"
+#include "flash_file_store.h"
 #include "imu_icm42688p.h"
 #include "periodic_timer.h"
 #include "map.h"
 #include "motor.h"
 #include "point.h"
 #include "pwm_out.h"
+#include "stm32f4_flash.h"
 #include "timer.h"
 #include "wheel_controller.h"
+#include "wheel_velocity_control.h"
 
 #endif //MSLH_MSLH_H

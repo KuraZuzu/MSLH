@@ -8,6 +8,7 @@ include(GNUInstallDirs)
 set(MSLH_STM32_DEVICE "STM32F446xx" CACHE STRING "STM32 device define required by the HAL headers.")
 set(MSLH_STM32_DRIVERS_ROOT "" CACHE PATH "Path to a STM32Cube Drivers directory containing CMSIS and STM32F4xx_HAL_Driver.")
 option(MSLH_PRINTF_FLOAT "Enable floating-point printf formatting with GNU newlib-nano." ON)
+option(MSLH_BUILD_TESTS "Compile hardware-independent mslh regression tests." OFF)
 
 if(NOT MSLH_STM32_DRIVERS_ROOT)
     set(_mslh_default_drivers_root "${CMAKE_CURRENT_SOURCE_DIR}/../../../Drivers")
@@ -48,6 +49,7 @@ set(MSLH_PUBLIC_HEADERS
     timer.h
     vector.h
     wheel_controller.h
+    wheel_velocity_control.h
 )
 
 set(MSLH_SOURCES
@@ -92,6 +94,13 @@ add_library(mslh::mslh ALIAS mslh)
 target_compile_features(mslh PUBLIC cxx_std_17)
 
 target_sources(mslh PRIVATE ${MSLH_SOURCES})
+
+if(MSLH_BUILD_TESTS)
+    add_library(mslh_wheel_control_compile_check OBJECT tests/wheel_velocity_control_test.cpp)
+    target_compile_features(mslh_wheel_control_compile_check PRIVATE cxx_std_17)
+    target_include_directories(mslh_wheel_control_compile_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_dependencies(mslh mslh_wheel_control_compile_check)
+endif()
 
 target_include_directories(mslh
     PUBLIC

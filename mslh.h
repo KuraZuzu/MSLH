@@ -61,5 +61,6 @@
 #include "pwm_out.h"
 #include "timer.h"
 #include "wheel_controller.h"
+#include "wheel_velocity_control.h"
 
 #endif //MSLH_MSLH_H

@@ -4,6 +4,8 @@ UART printf setup (including float formatting): [docs/printf.md](docs/printf.md)
 
 周期タイマー割り込み（初期化順序・メンバー関数・ラムダ）: [docs/periodic_timer.md](docs/periodic_timer.md)
 
+単輪の加速度・速度制御（FF＋PI・アンチワインドアップ）: [docs/wheel_controller.md](docs/wheel_controller.md)
+
 [author: Kazushi Kurasawa (KuraZuzu)]
 
 This is a library for mobile robots using HALDriver With c++ <br>

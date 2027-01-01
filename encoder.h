@@ -43,7 +43,7 @@ namespace mslh {
  *       int64_t delta_pulse;
  *       int64_t rotation_count;
  *
- *       encoder.start();  //< Start encoder measurement.
+ *       encoder.start();  //< Reset counters and start encoder measurement.
  *
  *
  *
@@ -77,9 +77,9 @@ public:
 
 
     /**
-     * @fn Start encoder measurement.
+     * @fn Reset measured data and start encoder measurement after MX_TIMx_Init().
      */
-    void start() const ;
+    void start();
 
     /**
      * @fn Stop encoder measurement.
@@ -157,7 +157,7 @@ private:
      *
      *    パルス差分カウントのためのオフセットは中間の 0x0FFF=(65536/2 - 1) で初期化する．
      */
-    const uint32_t _offset_pulse ; //< 0x0FFF
+    uint32_t _offset_pulse;  // Set by reset() after MX_TIMx_Init().
 };
 
 }  // namespace mslh

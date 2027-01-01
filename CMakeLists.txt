@@ -36,13 +36,13 @@ set(MSLH_PUBLIC_HEADERS
     distance_sensor_stream.h
     encoder.h
     imu_icm42688p.h
-    interrupter.h
     map.h
     motor.h
     mslh.h
     mslh_stm32_hal.h
     mslh_types.h
     parameter.h
+    periodic_timer.h
     point.h
     pwm_out.h
     timer.h
@@ -63,9 +63,9 @@ set(MSLH_SOURCES
     distance_sensor_stream.cpp
     encoder.cpp
     imu_icm42688p.cpp
-    interrupter.cpp
     map.cpp
     motor.cpp
+    periodic_timer.cpp
     point.cpp
     pwm_out.cpp
     timer.cpp

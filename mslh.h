@@ -54,7 +54,7 @@
 #include "distance_sensor_stream.h"
 #include "encoder.h"
 #include "imu_icm42688p.h"
-#include "interrupter.h"
+#include "periodic_timer.h"
 #include "map.h"
 #include "motor.h"
 #include "point.h"

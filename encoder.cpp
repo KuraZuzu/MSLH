@@ -15,11 +15,12 @@ mslh::Encoder::Encoder(TIM_HandleTypeDef &htim_x, int32_t one_rotation_pulse, bo
   , _htim_x(htim_x)
   , _forward_wise(cw)
   , _one_rotation_pulse(one_rotation_pulse)  //< 計算高速化のため．
-  , _offset_pulse(__HAL_TIM_GET_AUTORELOAD(&_htim_x) / 2 - 1)
+  , _offset_pulse(0)
 {
 }
 
-void mslh::Encoder::start() const {
+void mslh::Encoder::start() {
+    reset();
     HAL_TIM_Encoder_Start(&_htim_x, TIM_CHANNEL_ALL);
 }
 
@@ -28,6 +29,8 @@ void mslh::Encoder::stop() const {
 }
 
 void mslh::Encoder::reset() {
+    // Read ARR only after MX_TIMx_Init(), never during static construction.
+    _offset_pulse = __HAL_TIM_GET_AUTORELOAD(&_htim_x) / 2 - 1;
     _delta_pulse = 0;
     _total_pulse = 0;
     __HAL_TIM_SET_COUNTER(&_htim_x, _offset_pulse); // まだ動作未確認 元:_htim_x.Instance->CNT = _offset_pulse;

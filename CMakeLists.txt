@@ -43,6 +43,7 @@ set(MSLH_PUBLIC_HEADERS
     mslh_stm32_hal.h
     mslh_types.h
     parameter.h
+    periodic_timer.h
     point.h
     pwm_out.h
     timer.h
@@ -66,6 +67,7 @@ set(MSLH_SOURCES
     interrupter.cpp
     map.cpp
     motor.cpp
+    periodic_timer.cpp
     point.cpp
     pwm_out.cpp
     timer.cpp

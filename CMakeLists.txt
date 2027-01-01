@@ -36,6 +36,7 @@ set(MSLH_PUBLIC_HEADERS
     digital_out.h
     distance_sensor_stream.h
     encoder.h
+    flash_file_store.h
     imu_icm42688p.h
     map.h
     motor.h
@@ -46,6 +47,7 @@ set(MSLH_PUBLIC_HEADERS
     periodic_timer.h
     point.h
     pwm_out.h
+    stm32f4_flash.h
     timer.h
     vector.h
     wheel_controller.h
@@ -70,6 +72,7 @@ set(MSLH_SOURCES
     periodic_timer.cpp
     point.cpp
     pwm_out.cpp
+    stm32f4_flash.cpp
     timer.cpp
     wheel_controller.cpp
 )
@@ -100,6 +103,10 @@ if(MSLH_BUILD_TESTS)
     target_compile_features(mslh_wheel_control_compile_check PRIVATE cxx_std_17)
     target_include_directories(mslh_wheel_control_compile_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     add_dependencies(mslh mslh_wheel_control_compile_check)
+    add_library(mslh_flash_file_compile_check OBJECT tests/flash_file_store_test.cpp)
+    target_compile_features(mslh_flash_file_compile_check PRIVATE cxx_std_17)
+    target_include_directories(mslh_flash_file_compile_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_dependencies(mslh mslh_flash_file_compile_check)
 endif()
 
 target_include_directories(mslh

@@ -21,8 +21,7 @@ namespace mslh::machine_parameter {
 
     /** Scale reading [g] and mass [kg] */
     // constexpr float32_t WEIGHT = 0.5f * 2; //タイヤ空転実験用
-    constexpr float32_t WEIGHT = 131.65f; // 131.65[g]
-    // constexpr float32_t WEIGHT = 10.0f; // 131.65[g]
+    constexpr float32_t WEIGHT = 142.36f; // 142.36[g]
     constexpr float32_t GRAVITY = 9.8f;
     constexpr float32_t MASS = WEIGHT * 0.001f;  // [kg]; the scale reading is already mass
 

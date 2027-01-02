@@ -43,7 +43,7 @@
 #include "mslh_types.h"
 #include "mslh_stm32_hal.h"
 
-#include "parameter.h"
+#include "parameter_validation.h"
 #include "analog_in.h"
 #include "analog_in_dma_stream.h"
 #include "battery.h"

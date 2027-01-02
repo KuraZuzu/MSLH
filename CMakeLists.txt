@@ -43,7 +43,7 @@ set(MSLH_PUBLIC_HEADERS
     mslh.h
     mslh_stm32_hal.h
     mslh_types.h
-    parameter.h
+    parameter_validation.h
     periodic_timer.h
     point.h
     pwm_out.h
@@ -99,6 +99,20 @@ target_compile_features(mslh PUBLIC cxx_std_17)
 target_sources(mslh PRIVATE ${MSLH_SOURCES})
 
 if(MSLH_BUILD_TESTS)
+    # Compile the startup regression against a stub HAL even in firmware builds.
+    # Run it on a host with tests/configuration's standalone CMake project.
+    add_library(mslh_configuration_compile_check OBJECT
+        tests/configuration/startup_test.cpp wheel_controller.cpp motor.cpp encoder.cpp)
+    target_compile_features(mslh_configuration_compile_check PRIVATE cxx_std_17)
+    target_include_directories(mslh_configuration_compile_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    if(MSVC)
+        target_compile_options(mslh_configuration_compile_check PRIVATE
+            /FI${CMAKE_CURRENT_SOURCE_DIR}/tests/configuration/hal_stub.h)
+    else()
+        target_compile_options(mslh_configuration_compile_check PRIVATE
+            -include "${CMAKE_CURRENT_SOURCE_DIR}/tests/configuration/hal_stub.h" -Wall -Wextra -Werror)
+    endif()
+    add_dependencies(mslh mslh_configuration_compile_check)
     add_library(mslh_wheel_control_compile_check OBJECT tests/wheel_velocity_control_test.cpp)
     target_compile_features(mslh_wheel_control_compile_check PRIVATE cxx_std_17)
     target_include_directories(mslh_wheel_control_compile_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")

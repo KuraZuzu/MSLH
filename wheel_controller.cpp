@@ -4,6 +4,19 @@
 #include <cstdio>
 
 namespace {
+mslh::ConfigurationStatus validateConfiguration(
+    const mslh::WheelControlParams& params, float sampling_time, int32_t pulses,
+    const mslh::Motor& motor, const mslh::Battery& battery) {
+    const auto model = params.validate();
+    if (!model.ok()) return model;
+    const auto period = mslh::checkParameter(sampling_time, "sampling_time_s");
+    if (!period.ok()) return period;
+    if (pulses <= 0) return {mslh::ConfigurationError::InvalidParameter, "encoder.pulses_per_rotation"};
+    const auto motor_status = motor.configurationStatus();
+    if (!motor_status.ok()) return motor_status;
+    return battery.configurationStatus();
+}
+
 class InterruptGuard {
 public:
     InterruptGuard() : _primask(__get_PRIMASK()) { __disable_irq(); }
@@ -19,27 +32,37 @@ WheelController::WheelController(
     mslh::Motor motor, mslh::Encoder encoder, mslh::Battery& battery,
     WheelControlParams params, float32_t sampling_time)
     : _motor(motor), _encoder(encoder), _battery(battery),
-      _configuration_valid(params.valid() && finite(sampling_time) &&
-                           sampling_time > 0.0f && _encoder.getOneRotationPulse() > 0),
+      _configuration_status(validateConfiguration(params, sampling_time,
+          _encoder.getOneRotationPulse(), _motor, _battery)),
       _sampling_time(sampling_time),
-      _velocity_per_pulse(_configuration_valid
+      _velocity_per_pulse(_configuration_status.ok()
           ? params.model.radius_m * 2.0f * PI * 1000.0f /
             _encoder.getOneRotationPulse() / sampling_time : 0.0f),
       _control(params) {}
 
-void WheelController::init() {
-    _battery.init();
+ConfigurationStatus WheelController::init() {
+    if (!_configuration_status.ok()) return _configuration_status;
+    const auto status = _battery.init();
+    if (!status.ok()) return status;
     reset();
+    return {};
 }
 
-void WheelController::start() {
-    if (_started) return;
+ConfigurationStatus WheelController::start() {
+    if (!_configuration_status.ok()) return _configuration_status;
+    if (_started) return {};
     _motor.update(0.0f);
-    _battery.init();
+    const auto battery_status = _battery.init();
+    if (!battery_status.ok()) return battery_status;
     _encoder.start();
     reset();
-    _motor.start();
+    const auto status = _motor.start();
+    if (!status.ok()) {
+        _encoder.stop();
+        return status;
+    }
     _started = true;
+    return {};
 }
 
 void WheelController::stop() {
@@ -55,6 +78,7 @@ void WheelController::stop() {
 }
 
 void WheelController::reset() {
+    if (!_configuration_status.ok()) return;
     InterruptGuard guard;
     _motor.update(0.0f);
     _encoder.reset();
@@ -65,6 +89,7 @@ void WheelController::reset() {
 }
 
 void WheelController::setVelocity(float32_t accel, float32_t velocity) {
+    if (!_configuration_status.ok()) return;
     InterruptGuard guard;
     const bool valid = _control.setTarget(accel * 0.001f, velocity * 0.001f);
     if (!valid || (accel == 0.0f && velocity == 0.0f)) {
@@ -86,7 +111,7 @@ void WheelController::clearCorrectionVelocity() {
 
 void WheelController::controlWheelISR() {
     if (!_started) return;
-    if (!_configuration_valid) {
+    if (!_configuration_status.ok()) {
         _sample = {};
         _motor.update(0.0f);
         return;
@@ -106,6 +131,7 @@ WheelControlSample WheelController::getControlSample() const {
 }
 
 void WheelController::checkForwardDirection(float32_t duty) {
+    if (!_started || !_configuration_status.ok()) return;
     _motor.update(duty);
     _encoder.update();
     const float32_t velocity = _velocity_per_pulse * _sampling_time / 0.01f *

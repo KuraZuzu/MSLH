@@ -12,11 +12,62 @@ constexpr WheelControlParams fixture() {
     WheelControlParams params;
     params.model = {0.065825f, 0.01225f, 42.0f / 13.0f,
                     1.07f, 0.00198f, 0.0019767044f};
+    params.kp_volts_per_mps = 1.0f;
+    params.ki_volts_per_m = 4.0f;
+    params.integral_limit_volts = 2.0f;
+    params.velocity_ff_gain = 1.0f;
+    params.acceleration_ff_gain = 1.0f;
     params.velocity_filter_tau_s = 0.0f;
+    params.max_velocity_mps = 1.0f;
+    params.max_acceleration_mps2 = 5.0f;
+    params.max_correction_mps = 0.2f;
+    params.correction_acceleration_mps2 = 0.5f;
+    params.max_duty = 1.0f;
     return params;
 }
 
 static_assert(fixture().valid());
+
+constexpr bool requiredParametersAreChecked() {
+    constexpr float WheelModel::* model_fields[] = {
+        &WheelModel::mass_per_wheel_kg, &WheelModel::radius_m, &WheelModel::gear_ratio,
+        &WheelModel::resistance_ohm, &WheelModel::kt_nm_per_amp, &WheelModel::ke_volts_per_rad_s
+    };
+    constexpr float WheelControlParams::* control_fields[] = {
+        &WheelControlParams::kp_volts_per_mps, &WheelControlParams::ki_volts_per_m,
+        &WheelControlParams::integral_limit_volts, &WheelControlParams::velocity_ff_gain,
+        &WheelControlParams::acceleration_ff_gain, &WheelControlParams::velocity_filter_tau_s,
+        &WheelControlParams::max_velocity_mps, &WheelControlParams::max_acceleration_mps2,
+        &WheelControlParams::max_correction_mps, &WheelControlParams::correction_acceleration_mps2,
+        &WheelControlParams::max_duty
+    };
+    for (auto field : model_fields) {
+        auto params = fixture();
+        params.model.*field = UNSET_PARAMETER;
+        if (params.validate().error != ConfigurationError::MissingParameter) return false;
+        WheelVelocityControl control(params);
+        if (control.setTarget(0.5f, 0.5f) || control.update(0, 0, 0.001f, 3.7f).duty != 0) return false;
+        params.model.*field = std::numeric_limits<float>::infinity();
+        if (params.validate().error != ConfigurationError::InvalidParameter) return false;
+    }
+    for (auto field : control_fields) {
+        auto params = fixture();
+        params.*field = UNSET_PARAMETER;
+        if (params.validate().error != ConfigurationError::MissingParameter) return false;
+        WheelVelocityControl control(params);
+        if (control.setTarget(0.5f, 0.5f) || control.update(0, 0, 0.001f, 3.7f).valid) return false;
+        params.*field = -1.0f;
+        if (params.validate().error != ConfigurationError::InvalidParameter) return false;
+    }
+    auto params = fixture();
+    params.model.ke_volts_per_rad_s = 0;
+    params.kp_volts_per_mps = params.ki_volts_per_m = params.integral_limit_volts = 0;
+    params.velocity_ff_gain = params.acceleration_ff_gain = params.velocity_filter_tau_s = 0;
+    params.max_correction_mps = 0;
+    return params.valid();
+}
+static_assert(!WheelControlParams{}.valid(), "Unconfigured parameters must never be usable");
+static_assert(requiredParametersAreChecked(), "Every required field must reject omissions and accept explicit zero where allowed");
 static_assert(near(fixture().model.currentForAcceleration(0.5f), 0.06302688f));
 static_assert(near(fixture().model.currentForAcceleration(-0.5f), -0.06302688f));
 static_assert(near(fixture().model.resistance_ohm *

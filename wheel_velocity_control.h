@@ -1,15 +1,10 @@
 #ifndef MSLH_WHEEL_VELOCITY_CONTROL_H
 #define MSLH_WHEEL_VELOCITY_CONTROL_H
 
-#include <limits>
+#include "parameter_validation.h"
 
 // Hardware-independent control. Every quantity in this file uses SI units.
 namespace mslh {
-
-constexpr bool finite(float value) {
-    return value == value && value <= std::numeric_limits<float>::max() &&
-           value >= -std::numeric_limits<float>::max();
-}
 
 constexpr float absolute(float value) { return value < 0.0f ? -value : value; }
 
@@ -18,21 +13,27 @@ constexpr float clamp(float value, float lower, float upper) {
 }
 
 struct WheelModel {
-    float mass_per_wheel_kg = 0.0f;
-    float radius_m = 0.0f;
-    float gear_ratio = 1.0f;  // motor speed / wheel speed
-    float resistance_ohm = 0.0f;
-    float kt_nm_per_amp = 0.0f;
-    float ke_volts_per_rad_s = 0.0f;
+    float mass_per_wheel_kg = UNSET_PARAMETER;
+    float radius_m = UNSET_PARAMETER;
+    float gear_ratio = UNSET_PARAMETER;  // motor speed / wheel speed
+    float resistance_ohm = UNSET_PARAMETER;
+    float kt_nm_per_amp = UNSET_PARAMETER;
+    float ke_volts_per_rad_s = UNSET_PARAMETER;
 
-    constexpr bool valid() const {
-        return finite(mass_per_wheel_kg) && mass_per_wheel_kg > 0.0f &&
-               finite(radius_m) && radius_m > 0.0f &&
-               finite(gear_ratio) && gear_ratio > 0.0f &&
-               finite(resistance_ohm) && resistance_ohm > 0.0f &&
-               finite(kt_nm_per_amp) && kt_nm_per_amp > 0.0f &&
-               finite(ke_volts_per_rad_s) && ke_volts_per_rad_s >= 0.0f;
+    constexpr ConfigurationStatus validate() const {
+        const ConfigurationStatus checks[] = {
+            checkParameter(mass_per_wheel_kg, "model.mass_per_wheel_kg"),
+            checkParameter(radius_m, "model.radius_m"),
+            checkParameter(gear_ratio, "model.gear_ratio"),
+            checkParameter(resistance_ohm, "model.resistance_ohm"),
+            checkParameter(kt_nm_per_amp, "model.kt_nm_per_amp"),
+            checkParameter(ke_volts_per_rad_s, "model.ke_volts_per_rad_s", 0.0f, true)
+        };
+        for (const auto check : checks) if (!check.ok()) return check;
+        return {};
     }
+
+    constexpr bool valid() const { return validate().ok(); }
 
     constexpr float currentForAcceleration(float acceleration_mps2) const {
         return mass_per_wheel_kg * acceleration_mps2 * radius_m /
@@ -46,32 +47,39 @@ struct WheelModel {
 
 struct WheelControlParams {
     WheelModel model;
-    float kp_volts_per_mps = 1.0f;
-    float ki_volts_per_m = 4.0f;
-    float integral_limit_volts = 2.0f;
-    float velocity_ff_gain = 1.0f;
-    float acceleration_ff_gain = 1.0f;  // zero disables acceleration FF only
-    float velocity_filter_tau_s = 0.003f;  // zero disables the measurement filter
-    float max_velocity_mps = 1.0f;
-    float max_acceleration_mps2 = 5.0f;
-    float max_correction_mps = 0.2f;
-    float correction_acceleration_mps2 = 0.5f;
-    float max_duty = 1.0f;
+    float kp_volts_per_mps = UNSET_PARAMETER;
+    float ki_volts_per_m = UNSET_PARAMETER;
+    float integral_limit_volts = UNSET_PARAMETER;
+    float velocity_ff_gain = UNSET_PARAMETER;
+    float acceleration_ff_gain = UNSET_PARAMETER;  // explicit zero disables acceleration FF
+    float velocity_filter_tau_s = UNSET_PARAMETER;  // explicit zero disables the filter
+    float max_velocity_mps = UNSET_PARAMETER;
+    float max_acceleration_mps2 = UNSET_PARAMETER;
+    float max_correction_mps = UNSET_PARAMETER;
+    float correction_acceleration_mps2 = UNSET_PARAMETER;
+    float max_duty = UNSET_PARAMETER;
 
-    constexpr bool valid() const {
-        return model.valid() &&
-               finite(kp_volts_per_mps) && kp_volts_per_mps >= 0.0f &&
-               finite(ki_volts_per_m) && ki_volts_per_m >= 0.0f &&
-               finite(integral_limit_volts) && integral_limit_volts >= 0.0f &&
-               finite(velocity_ff_gain) && velocity_ff_gain >= 0.0f &&
-               finite(acceleration_ff_gain) && acceleration_ff_gain >= 0.0f &&
-               finite(velocity_filter_tau_s) && velocity_filter_tau_s >= 0.0f &&
-               finite(max_velocity_mps) && max_velocity_mps > 0.0f &&
-               finite(max_acceleration_mps2) && max_acceleration_mps2 > 0.0f &&
-               finite(max_correction_mps) && max_correction_mps >= 0.0f &&
-               finite(correction_acceleration_mps2) && correction_acceleration_mps2 > 0.0f &&
-               finite(max_duty) && max_duty > 0.0f && max_duty <= 1.0f;
+    constexpr ConfigurationStatus validate() const {
+        const auto model_status = model.validate();
+        if (!model_status.ok()) return model_status;
+        const ConfigurationStatus checks[] = {
+            checkParameter(kp_volts_per_mps, "kp_volts_per_mps", 0.0f, true),
+            checkParameter(ki_volts_per_m, "ki_volts_per_m", 0.0f, true),
+            checkParameter(integral_limit_volts, "integral_limit_volts", 0.0f, true),
+            checkParameter(velocity_ff_gain, "velocity_ff_gain", 0.0f, true),
+            checkParameter(acceleration_ff_gain, "acceleration_ff_gain", 0.0f, true),
+            checkParameter(velocity_filter_tau_s, "velocity_filter_tau_s", 0.0f, true),
+            checkParameter(max_velocity_mps, "max_velocity_mps"),
+            checkParameter(max_acceleration_mps2, "max_acceleration_mps2"),
+            checkParameter(max_correction_mps, "max_correction_mps", 0.0f, true),
+            checkParameter(correction_acceleration_mps2, "correction_acceleration_mps2"),
+            checkParameter(max_duty, "max_duty", 0.0f, false, 1.0f)
+        };
+        for (const auto check : checks) if (!check.ok()) return check;
+        return {};
     }
+
+    constexpr bool valid() const { return validate().ok(); }
 };
 
 struct VelocityReference {

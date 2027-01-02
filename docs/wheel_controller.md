@@ -17,21 +17,28 @@
 ```cpp
 #include "mslh.h"
 
-mslh::WheelControlParams params;
-params.model = {
-    0.065825f,       // 車輪が負担する質量 [kg]（例: 131.65 gの機体の半分）
-    0.01225f,       // 車輪半径 [m]
-    42.0f / 13.0f, // モーター回転数 / 車輪回転数
-    1.07f,          // モーター抵抗 [ohm]
-    0.00198f,       // Kt [Nm/A]
-    0.0019767044f   // Ke [V/(rad/s)]
-};
-params.kp_volts_per_mps = 1.0f;
-params.ki_volts_per_m = 4.0f;
+constexpr auto params = [] {
+    mslh::WheelControlParams p;
+    p.model = {0.05f, 0.01f, 3.0f, 1.0f, 0.002f, 0.002f};
+    // 質量[kg/輪], 半径[m], ギヤ比, 抵抗[ohm], Kt[Nm/A], Ke[V/(rad/s)]
+    p.kp_volts_per_mps = 1.0f;
+    p.ki_volts_per_m = 4.0f;
+    p.integral_limit_volts = 2.0f;
+    p.velocity_ff_gain = 1.0f;
+    p.acceleration_ff_gain = 1.0f;
+    p.velocity_filter_tau_s = 0.0f;  // 明示的にフィルタ無効
+    p.max_velocity_mps = 1.0f;
+    p.max_acceleration_mps2 = 5.0f;
+    p.max_correction_mps = 0.0f;  // 明示的に外部補正無効
+    p.correction_acceleration_mps2 = 0.5f;
+    p.max_duty = 0.5f;
+    return p;
+}();
+static_assert(params.valid(), "Missing or invalid wheel control parameter");
 
 // motor, encoder, battery, htim7は利用側が初期化したデバイス。
 mslh::WheelController wheel(motor, encoder, battery, params, 0.001f);
-wheel.start();
+if (!wheel.start().ok()) Error_Handler();
 wheel.setVelocity(500.0f, 500.0f);  // 加速度 [mm/s^2]、最終速度 [mm/s]
 
 mslh::PeriodicTimer timer(htim7);
@@ -76,9 +83,9 @@ V_output = clip(V_ff + V_PI, -battery_voltage * max_duty, battery_voltage * max_
 悪化させる方向の積分更新を止める。飽和から戻す更新は許可する。
 電池電圧の変化も毎周期反映する。電流は推定値で、電流の閉ループ制御ではない。
 
-`parameter.h` の秤の値 `WEIGHT` [g] は `MASS = WEIGHT * 0.001` [kg] と換算する。
-車輪制御クラス自体はこの機体定数を参照せず、呼び出し側からモデルを受け取る。
-旧グローバルのPIゲインや `FEED_FORWARD_FLAG` も使わず、インスタンスの設定を使う。
+秤の値[g]から質量[kg]への換算、左右輪への負荷配分、ゲイン・制限値は利用側で定義する。
+全設定項目は未設定から開始し、フィルタやFFを無効にする場合も明示的にゼロを設定する。
+設定方法と起動時のエラー処理は [パラメータの定義と検証](parameters.md) を参照。
 
 ## 停止・計測
 

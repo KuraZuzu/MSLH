@@ -25,8 +25,9 @@ public:
     WheelController(Motor motor, Encoder encoder, Battery& battery,
                     WheelControlParams params, float32_t sampling_time);
 
-    void init();
-    void start();
+    [[nodiscard]] ConfigurationStatus init();
+    [[nodiscard]] ConfigurationStatus start();
+    ConfigurationStatus configurationStatus() const { return _configuration_status; }
     void stop();
     void reset();
 
@@ -47,7 +48,7 @@ private:
     Motor _motor;
     Encoder _encoder;
     Battery& _battery;
-    const bool _configuration_valid;
+    const ConfigurationStatus _configuration_status;
     const float32_t _sampling_time;
     const float32_t _velocity_per_pulse;
     volatile float32_t _velocity = 0.0f;

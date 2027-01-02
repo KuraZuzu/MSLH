@@ -16,11 +16,20 @@ mslh::Motor::Motor(TIM_HandleTypeDef &htim_x, uint32_t channel, GPIO_TypeDef *ph
         , _channel(channel)
         , _forward_wise(static_cast<GPIO_PinState>(cw))
         , _params(params)
+        , _configuration_status(params.validate())
 {
 }
 
-void mslh::Motor::start() const {
+mslh::Motor::Motor(TIM_HandleTypeDef &htim_x, uint32_t channel, GPIO_TypeDef *phase_x,
+                  uint16_t phase_pin, bool cw)
+    : _phase_x(phase_x), _phase_pin(phase_pin), _htim_x(htim_x), _channel(channel),
+      _forward_wise(static_cast<GPIO_PinState>(cw)), _params{}, _configuration_status{} {}
+
+mslh::ConfigurationStatus mslh::Motor::start() const {
+    const auto status = configurationStatus();
+    if (!status.ok()) return status;
     HAL_TIM_PWM_Start(&_htim_x, _channel);
+    return {};
 }
 
 void mslh::Motor::stop() const {
@@ -28,6 +37,8 @@ void mslh::Motor::stop() const {
 }
 
 void mslh::Motor::update(float32_t duty_ratio) {
+
+    if (!configurationStatus().ok() || !mslh::finite(duty_ratio)) duty_ratio = 0.0f;
 
     if (duty_ratio < -1.0f) duty_ratio = -1.0f;
     else if (duty_ratio > 1.0f) duty_ratio = 1.0f;
